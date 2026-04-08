@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator's Block — Create before you scroll.</title>
+  <meta name="description" content="Creator's Block blocks Instagram until you've posted your reel for the day. Build the habit of creating before you consume." />
+  <meta property="og:title" content="Creator's Block — Create before you scroll." />
+  <meta property="og:description" content="Block Instagram until you post your daily reel. Build a consistent creating habit." />
+  <meta property="og:type" content="website" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg-2: #111111;
+      --bg-3: #181818;
+      --border: rgba(255,255,255,0.07);
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.45);
+      --text-sub: rgba(255,255,255,0.65);
+      --accent: #ffffff;
+      --accent-dim: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      background: rgba(10,10,10,0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-download {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--text);
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .nav-download:hover { opacity: 0.85; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* subtle radial glow */
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* app icon */
+    .app-icon {
+      width: 96px; height: 96px;
+      border-radius: 22px;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06) inset;
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 7vw, 76px);
+      font-weight: 700;
+      letter-spacing: -2.5px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .hero .tagline {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.4px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .hero .subtext {
+      max-width: 460px;
+      margin: 0 auto 44px;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* App Store badge */
+    .badge-wrap {
+      display: inline-flex;
+    }
+
+    .app-store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--text);
+      color: var(--bg);
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .app-store-badge:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .badge-icon { flex-shrink: 0; }
+
+    .badge-text-wrap {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.1;
+    }
+    .badge-small {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      opacity: 0.7;
+    }
+    .badge-large {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    /* divider line */
+    .section-divider {
+      width: 1px;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--border), transparent);
+      margin: 0 auto;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 100px 24px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .step {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      position: relative;
+      transition: border-color 0.25s;
+    }
+    .step:hover { border-color: rgba(255,255,255,0.14); }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .step-icon-wrap {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* connector dots between steps */
+    .steps-connector {
+      display: none;
+    }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+    }
+
+    .feature-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      transition: border-color 0.25s;
+    }
+    .feature-card:hover { border-color: rgba(255,255,255,0.14); }
+
+    .feature-card.pro {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #141414 0%, #111 100%);
+      border-color: rgba(255,255,255,0.1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pro-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 4px;
+      padding: 3px 8px;
+      margin-bottom: 14px;
+    }
+
+    .feature-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .pro-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pro-features-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .pro-features-list li::before {
+      content: "";
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* ── BOTTOM CTA ── */
+    .cta-section {
+      text-align: center;
+      padding: 100px 24px 120px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -1.8px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .cta-section p {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .footer-left {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-right a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-right a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      nav { padding: 16px 20px; }
+
+      .steps {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card.pro {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-logo span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-icon">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="3" y="7" width="10" height="8" rx="2" fill="#0a0a0a"/>
+        <path d="M5 7V5a3 3 0 016 0v2" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span>Creator's Block</span>
+  </a>
+  <a href="#" class="nav-download">Download</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="app-icon">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <!-- phone outline -->
+      <rect x="13" y="6" width="22" height="36" rx="5" stroke="white" stroke-width="2"/>
+      <rect x="17" y="10" width="14" height="20" rx="2" fill="white" fill-opacity="0.06"/>
+      <!-- lock body -->
+      <rect x="18" y="24" width="12" height="9" rx="2.5" fill="white"/>
+      <!-- lock shackle -->
+      <path d="M20.5 24V21a3.5 3.5 0 017 0v3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <!-- keyhole dot -->
+      <circle cx="24" cy="28.5" r="1.5" fill="#0a0a0a"/>
+    </svg>
+  </div>
+
+  <h1>Creator's Block</h1>
+  <p class="tagline">Create before you scroll.</p>
+  <p class="subtext">Creator's Block blocks Instagram until you've posted your reel for the day. Build the habit of creating before you consume.</p>
+
+  <div class="badge-wrap">
+    <a href="#" class="app-store-badge">
+      <svg class="badge-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill="#0a0a0a"/>
+      </svg>
+      <div class="badge-text-wrap">
+        <span class="badge-small">Download on the</span>
+        <span class="badge-large">App Store</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <p class="section-label">How it works</p>
+  <h2 class="section-title">Three steps.<br>One powerful habit.</h2>
+
+  <div class="steps">
+    <div class="step">
+      <p class="step-num">01</p>
+      <div class="step-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="white" stroke-width="1.5"/>
+          <path d="M8 11l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Connect Instagram</h3>
+      <p>Connect your Creator or Business account once via the official Instagram Graph API. Secure, private, no passwords stored.</p>
+    </div>
+
+    <div class="step">
+      <p class="step-num">02</p>
+      <div class="step-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect x="3" y="5" width="16" height="12" rx="3" stroke="white" stroke-width="1.5"/>
+          <path d="M9 9l4 2-4 2V9z" fill="white"/>
+        </svg>
+      </div>
+      <h3>Post your reel</h3>
+      <p>Upload and publish your reel directly inside Creator's Block. No switching apps, no excuses.</p>
+    </div>
+
+    <div class="step">
+      <p class="step-num">03</p>
+      <div class="step-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect x="5" y="10" width="12" height="9" rx="2" stroke="white" stroke-width="1.5"/>
+          <path d="M8 10V7.5a3 3 0 116 0V10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="11" cy="14.5" r="1.5" fill="white"/>
+        </svg>
+      </div>
+      <h3>Unlock your feed</h3>
+      <p>Once your reel is confirmed live, Instagram unlocks for the rest of the day. You earned it.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <p class="section-label">Features</p>
+  <h2 class="section-title">Built for creators<br>who are serious.</h2>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="9" width="14" height="9" rx="2.5" stroke="white" stroke-width="1.4"/>
+          <path d="M6.5 9V6.5a3.5 3.5 0 017 0V9" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Block Instagram until you post</h3>
+      <p>A real system-level block — not a pinky promise. Instagram stays locked until your reel is live.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="5" width="16" height="11" rx="2.5" stroke="white" stroke-width="1.4"/>
+          <path d="M8 9l4 1.5L8 12V9z" fill="white"/>
+        </svg>
+      </div>
+      <h3>Upload reels up to 90 seconds</h3>
+      <p>Record or import your reel and publish directly from the app. Free tier includes up to 90-second videos.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="3" width="14" height="14" rx="2.5" stroke="white" stroke-width="1.4"/>
+          <path d="M7 10h1m2 0h1M7 13h6" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M7 7h6" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Custom posting schedule</h3>
+      <p>Set which days of the week you want to post. Rest days stay unlocked — the block only triggers on your schedule.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 3v3M10 14v3M3 10h3M14 10h3" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="10" cy="10" r="3.5" stroke="white" stroke-width="1.4"/>
+        </svg>
+      </div>
+      <h3>Streak tracking</h3>
+      <p>Watch your posting streak grow. Consistency is a skill — Creator's Block helps you build it one day at a time.</p>
+    </div>
+
+    <!-- Pro card -->
+    <div class="feature-card pro">
+      <div>
+        <span class="pro-badge">Creator Pro</span>
+        <h3>Everything you need to go pro.</h3>
+        <p style="font-size:14px;color:var(--text-muted);margin-top:8px;line-height:1.65;">Upgrade for longer videos, protection on your streaks, and insights to help you grow.</p>
+      </div>
+      <ul class="pro-features-list">
+        <li>Reels longer than 90 seconds</li>
+        <li>Streak protection (use sparingly)</li>
+        <li>Weekly performance reports</li>
+        <li>Priority support</li>
+        <li>Early access to new features</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── BOTTOM CTA ── -->
+<div class="section-divider"></div>
+<div class="cta-section">
+  <h2>Stop scrolling.<br>Start creating.</h2>
+  <p>Download Creator's Block and build the habit that separates consistent creators from everyone else.</p>
+  <a href="#" class="app-store-badge" style="display:inline-flex;">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill="#0a0a0a"/>
+    </svg>
+    <div class="badge-text-wrap">
+      <span class="badge-small">Download on the</span>
+      <span class="badge-large">App Store</span>
+    </div>
+  </a>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p class="footer-left">Creator's Block by Nicoll Ventures</p>
+  <div class="footer-right">
+    <a href="https://brandonicoll.github.io/creators-block-privacy-policy">Privacy Policy</a>
+    <a href="mailto:brandonspersonalmailbox@gmail.com">Contact</a>
+  </div>
+</footer>
+
+</body>
+</html>
